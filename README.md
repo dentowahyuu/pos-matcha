@@ -1,150 +1,149 @@
 # 🍃 POS Matcha - Point of Sale Application
 
-Aplikasi kasir modern berbasis web yang dirancang khusus untuk mengelola penjualan kedai minuman matcha premium. Aplikasi ini memadukan estetika desain yang tenang dan minimalis (*Japanese organic matcha theme*) dengan fungsionalitas kasir yang cepat, aman, dan efisien.
+A modern web-based Point of Sale (POS) application specifically designed to manage sales operations for a specialty matcha beverage store. It combines a calm, minimalist aesthetic (*Japanese organic matcha theme*) with fast, secure, and efficient cashier workflows.
 
 * **🌐 Live Production URL:** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)
 * **📦 GitHub Repository:** [https://github.com/dentowahyuu/pos-matcha](https://github.com/dentowahyuu/pos-matcha) (Branch: `main`)
 
 ---
 
-## 🛠️ Tech Stack (Teknologi yang Digunakan)
+## 🛠️ Tech Stack
 
-Proyek ini dibangun di atas fondasi teknologi modern untuk memastikan performa maksimal, skalabilitas, dan kemudahan pemeliharaan:
+This project is built on a modern full-stack web architecture for high performance, type safety, and maintainability:
 
-### 1. Frontend & Logic
-*   **Next.js 16.1.1 (App Router):** Framework React untuk perutean (*routing*) yang cepat, optimasi aset, dan struktur proyek yang rapi.
-*   **React 19.2.3 & TypeScript:** Memastikan penulisan kode yang aman (*type-safe*) dengan performa rendering mutakhir menggunakan *Custom Hooks* (`usePos`).
-*   **Phosphor Icons (`@phosphor-icons/react`):** Library ikon bergaya minimalis dan modern yang serasi dengan desain keseluruhan aplikasi.
+### 1. Frontend & Application Logic
+*   **Next.js 16.1.1 (App Router):** React framework providing structured routing, asset optimization, and server-client separation.
+*   **React 19.2.3 & TypeScript:** Type-safe UI components and centralized state management via a custom React hook (`usePos`).
+*   **Phosphor Icons (`@phosphor-icons/react`):** Minimalist, consistent icon set matching the organic UI design.
 
 ### 2. Backend & Database (Supabase)
-*   **PostgreSQL (Supabase DB):** Database relasional untuk menyimpan data produk, kategori, transaksi, dan riwayat item transaksi secara konsisten.
-*   **Supabase Auth:** Autentikasi pengguna secara aman untuk mengunci halaman kasir dan dasbor admin dari akses yang tidak terorisasi.
-*   **Supabase Storage:** Penyimpanan objek (*bucket* `product-images`) untuk menyimpan gambar produk yang diunggah oleh admin.
-*   **Supabase SSR (`@supabase/ssr`):** Mengelola sesi autentikasi secara hibrida antara *server-side* dan *client-side*.
+*   **PostgreSQL (Supabase Database):** Relational database storing categories, products, transactions, and itemized transaction records.
+*   **Supabase Auth:** Secure user authentication protecting both the cashier workspace and admin dashboard from unauthorized access.
+*   **Supabase Storage:** Object storage (`product-images` bucket) for hosting product menu images uploaded from the admin panel.
+*   **Supabase SSR (`@supabase/ssr`):** Hybrid cookie-based session handling across Next.js middleware and client components.
 
-### 3. Styling & Aesthetics
-*   **TailwindCSS v4:** Menggunakan arsitektur CSS terbaru dengan performa kompilasi instan dan kustomisasi variabel tema langsung di dalam file `globals.css` menggunakan aturan `@theme`.
-*   **Custom Matcha Palette:** Menggunakan palet warna organik khas matcha (mulai dari hijau daun muda `matcha-50` hingga hijau pekat `matcha-900`) dipadukan dengan latar belakang kertas hangat (*warm off-white / stone background*) untuk kenyamanan visual jangka panjang bagi kasir.
+### 3. Styling & Design System
+*   **Tailwind CSS v4:** Modern CSS engine with custom theme tokens configured in `app/globals.css` using `@theme`.
+*   **Custom Matcha Palette:** Organic green spectrum (`matcha-50` to `matcha-950`) paired with a warm off-white/stone background for comfortable extended cashier usage.
 
 ---
 
-## 🔄 App Flow (Alur Aplikasi)
+## 🔄 Application Flow
 
-Aplikasi memiliki dua alur kerja utama berdasarkan otorisasi pengguna yang dikontrol melalui **Next.js Middleware (`middleware.ts`)**.
+The application implements two primary workflows protected by **Next.js Middleware (`middleware.ts`)**:
 
 ```mermaid
 graph TD
-    A[Pengunjung Web] --> B{Punya Sesi Aktif?}
-    B -- Tidak --> C[Halaman Login /login]
-    C -->|Input Email & Password| D[Supabase Auth]
-    D -->|Sukses| E[Halaman Kasir /]
-    B -- Ya --> E
+    A[Web Visitor] --> B{Active Session?}
+    B -- No --> C[Login Page /login]
+    C -->|Submit Email & Password| D[Supabase Auth]
+    D -->|Success| E[Cashier Page /]
+    B -- Yes --> E
     
-    E --> F[Pilih Kategori / Cari Produk]
-    F --> G[Tambah ke Keranjang]
-    G --> H[Pilih Metode Pembayaran: Tunai / QRIS]
-    H --> I[Bayar Sekarang]
-    I -->|Kurangi Stok & Catat Transaksi| J[Tampilkan Modal Sukses]
-    J --> K[Cetak Struk Pembayaran]
+    E --> F[Filter Category / Search Product]
+    F --> G[Add Item to Cart]
+    G --> H[Select Payment Method: CASH / QRIS]
+    H --> I[Checkout]
+    I -->|Deduct Stock & Record Transaction| J[Success Receipt Modal]
+    J --> K[Print Receipt]
     
-    E -->|Navigasi| L[Dasbor Admin /admin]
-    L --> M[Kelola Produk: Tambah/Ubah/Hapus]
-    L --> N[Riwayat Transaksi /admin/transactions]
-    L --> O[Ganti Password Admin]
-    L --> P[Keluar / Logout]
+    E -->|Navigate| L[Admin Panel /admin]
+    L --> M[Manage Products: Add / Edit / Delete]
+    L --> N[Transaction History /admin/transactions]
+    L --> O[Change Admin Password]
+    L --> P[Sign Out]
 ```
 
-### 1. Alur Autentikasi & Proteksi
-1. Pengguna mengakses halaman kasir (`/`) atau admin (`/admin`).
-2. Middleware memeriksa status login menggunakan `supabase.auth.getUser()`.
-3. Jika sesi tidak ditemukan, pengguna langsung diarahkan (*redirect*) ke `/login`.
-4. Setelah masuk dengan email dan kata sandi yang valid, token sesi disimpan di dalam *cookie* dan pengguna diarahkan ke halaman kasir utama.
+### 1. Authentication & Route Protection
+1. Users request the cashier (`/`) or admin (`/admin` and `/admin/transactions`) routes.
+2. `middleware.ts` validates the active session on the server using `supabase.auth.getUser()`.
+3. Unauthenticated visitors are automatically redirected to `/login`.
+4. Upon signing in with valid credentials, the session is stored in cookies and the user is redirected to `/`.
 
-### 2. Alur Kasir (`/`)
-1. **Daftar Menu:** Menampilkan seluruh produk aktif. Kasir dapat memfilter produk berdasarkan kategori (Semua, Matcha Latte, Pure Matcha, dll.) dan mencari nama produk melalui kolom pencarian dinamis.
-2. **Keranjang Belanja:** 
-    *   Klik produk untuk menambahkannya ke keranjang.
-    *   Sistem memvalidasi batas stok produk secara real-time.
-    *   Kasir dapat menambah/mengurangi jumlah produk atau menghapus produk dari daftar belanja.
-3. **Pembayaran & Pengurangan Stok:**
-    *   Kasir memilih metode pembayaran: **CASH (Tunai)** atau **QRIS**.
-    *   Ketika tombol *Bayar Sekarang* ditekan, transaksi dicatat ke database Supabase, dan stok produk secara otomatis dikurangi.
-    *   Keranjang dikosongkan dan modal sukses muncul dengan opsi mencetak struk secara fisik atau menyimpannya dalam format PDF.
+### 2. Cashier Workflow (`/`)
+1. **Menu Catalog:** Displays all products with real-time category tabs (`Semua Menu` / All Menu and database categories) and a live search bar.
+2. **Shopping Cart:**
+   * Click any available product card to add it to the cart.
+   * Real-time stock validation prevents adding quantities beyond available stock.
+   * Adjust item quantities (`+` / `-`) or remove items directly from the cart sidebar (or slide-over drawer on mobile).
+3. **Checkout & Stock Deduction:**
+   * Select a payment method: **TUNAI (`CASH`)** or **QRIS (`QRIS`)**.
+   * Clicking **BAYAR SEKARANG** (*Pay Now*) records the order in `transactions` and `transaction_items`, automatically deducts product stock in `products`, clears the cart, and opens a **Success Receipt Modal** with print/PDF receipt support.
 
-### 3. Alur Panel Admin (`/admin`)
-1. **CRUD Produk:** Admin dapat menambah menu produk baru (termasuk mengunggah gambar produk), memperbarui detail produk, serta menghapusnya.
-    > [!IMPORTANT]
-    > **Keamanan Integritas Data:** Produk yang sudah memiliki riwayat transaksi di dalam database tidak dapat dihapus untuk mencegah kerusakan data pada laporan keuangan historis.
-2. **Riwayat Penjualan (`/admin/transactions`):** Halaman khusus untuk memantau semua transaksi masuk lengkap dengan waktu transaksi, metode pembayaran, detail produk yang dibeli, dan tombol untuk mencetak ulang struk lama.
-3. **Manajemen Password:** Admin dapat memperbarui kata sandi akun mereka kapan saja melalui modal aman yang terhubung langsung ke layanan pembaruan pengguna Supabase.
+### 3. Admin Dashboard Workflow (`/admin`)
+1. **Product CRUD Management:** Admins can add new products (including optional image upload to Supabase Storage), edit existing product details, and delete unused products.
+   > [!IMPORTANT]
+   > **Data Integrity Protection:** Products that already appear in `transaction_items` cannot be deleted, preserving historical sales and financial reporting accuracy.
+2. **Transaction History (`/admin/transactions`):** Displays all past transactions chronologically with transaction IDs, timestamps, payment methods, itemized quantities/prices, and a **Print Receipt** (*Cetak Struk*) button to reprint historical receipts.
+3. **Admin Password Management:** Admins can update their account password directly via the **PASSWORD** modal using `supabase.auth.updateUser()`.
 
 ---
 
-## 🗄️ Database Schema & Storage (Struktur Database)
+## 🗄️ Database Schema & Storage
 
-Database PostgreSQL di-host di Supabase dengan skema relasional berikut:
+The PostgreSQL database hosted on Supabase uses the following relational schema (see [`database.sql`](./database.sql)):
 
-### 1. Tabel `categories`
-Menyimpan kategori menu minuman/makanan.
-*   `id` (UUID, Primary Key, Default: `gen_random_uuid()`)
-*   `name` (Text, Not Null) - *Contoh: "Matcha Latte", "Desserts"*
-*   `created_at` (Timestamp with timezone, Default: `now()`)
+### 1. `categories` Table
+Stores product menu categories.
+*   `id` (`UUID`, Primary Key, Default: `gen_random_uuid()`)
+*   `name` (`TEXT`, Not Null) — e.g., `"Matcha Latte"`, `"Desserts"`
+*   `created_at` (`TIMESTAMPTZ`, Default: `now()`)
 
-### 2. Tabel `products`
-Menyimpan detail informasi produk menu.
-*   `id` (UUID, Primary Key, Default: `gen_random_uuid()`)
-*   `name` (Text, Not Null)
-*   `price` (Numeric, Not Null)
-*   `stock` (Integer, Not Null, Default: `0`)
-*   `category_id` (UUID, Foreign Key ke `categories.id` dengan relasi `ON DELETE SET NULL`)
-*   `image_url` (Text, Nullable) - *Menyimpan tautan publik gambar produk dari Supabase Storage*
-*   `created_at` (Timestamp with timezone, Default: `now()`)
+### 2. `products` Table
+Stores product catalog items and inventory counts.
+*   `id` (`UUID`, Primary Key, Default: `gen_random_uuid()`)
+*   `name` (`TEXT`, Not Null)
+*   `price` (`NUMERIC`, Not Null)
+*   `stock` (`INTEGER`, Not Null, Default: `0`)
+*   `category_id` (`UUID`, Foreign Key → `categories.id`, `ON DELETE SET NULL`)
+*   `image_url` (`TEXT`, Nullable) — Public image URL from Supabase Storage
+*   `created_at` (`TIMESTAMPTZ`, Default: `now()`)
 
-### 3. Tabel `transactions`
-Menyimpan rangkuman transaksi penjualan kasir.
-*   `id` (UUID, Primary Key, Default: `gen_random_uuid()`)
-*   `total_price` (Numeric, Not Null)
-*   `payment_method` (Text, Not Null) - *Nilai: 'CASH' atau 'QRIS'*
-*   `created_at` (Timestamp with timezone, Default: `now()`)
+### 3. `transactions` Table
+Stores completed checkout headers.
+*   `id` (`UUID`, Primary Key, Default: `gen_random_uuid()`)
+*   `total_price` (`NUMERIC`, Not Null)
+*   `payment_method` (`TEXT`, Not Null) — `'CASH'` or `'QRIS'`
+*   `created_at` (`TIMESTAMPTZ`, Default: `now()`)
 
-### 4. Tabel `transaction_items`
-Menyimpan rincian item produk yang terjual dalam suatu transaksi (Tabel Relasi *Many-to-Many* antara `transactions` dan `products`).
-*   `id` (UUID, Primary Key, Default: `gen_random_uuid()`)
-*   `transaction_id` (UUID, Foreign Key ke `transactions.id` dengan relasi `ON DELETE CASCADE`)
-*   `product_id` (UUID, Foreign Key ke `products.id` dengan relasi `ON DELETE SET NULL`)
-*   `quantity` (Integer, Not Null)
-*   `price_at_time` (Numeric, Not Null) - *Menyimpan harga produk saat transaksi dilakukan demi keandalan laporan keuangan di masa depan*
-*   `created_at` (Timestamp with timezone, Default: `now()`)
+### 4. `transaction_items` Table
+Stores line items per transaction (junction table between `transactions` and `products`).
+*   `id` (`UUID`, Primary Key, Default: `gen_random_uuid()`)
+*   `transaction_id` (`UUID`, Foreign Key → `transactions.id`, `ON DELETE CASCADE`)
+*   `product_id` (`UUID`, Foreign Key → `products.id`, `ON DELETE SET NULL`)
+*   `quantity` (`INTEGER`, Not Null)
+*   `price_at_time` (`NUMERIC`, Not Null) — Captures unit price at the moment of sale to preserve historical reporting accuracy
+*   `created_at` (`TIMESTAMPTZ`, Default: `now()`)
 
 ### 5. Supabase Storage Bucket
 *   **Bucket Name:** `product-images`
-*   **Access Control:** Publik untuk pembacaan (*Public Read Access*), terproteksi untuk operasi tulis (*Write Access*) hanya bagi admin yang terautentikasi.
+*   **Access Control:** Public read access for rendering product thumbnails in the cashier and admin views.
 
 ---
 
-## 🛠️ Panduan Setup & Menjalankan Proyek
+## 🛠️ Installation & Local Setup Guide
 
-Ikuti langkah-langkah berikut untuk menjalankan proyek POS Matcha di komputer lokal Anda:
+Follow these steps to run **POS Matcha** on your local machine:
 
-### 1. Prasyarat (Prerequisites)
-Pastikan Anda sudah menginstal:
-*   [Node.js](https://nodejs.org/) (Rekomendasi versi LTS terbaru)
-*   Akun [Supabase](https://supabase.com/) untuk hosting database.
+### 1. Prerequisites
+Ensure you have installed:
+*   [Node.js](https://nodejs.org/) (v20+ or v22+ LTS recommended)
+*   A [Supabase](https://supabase.com/) account and project
 
-### 2. Kloning Proyek & Instal Dependensi
+### 2. Clone Repository & Install Dependencies
 ```bash
-# Kloning repositori branch produksi (main)
+# Clone the production branch (main)
 git clone -b main https://github.com/dentowahyuu/pos-matcha.git
 
-# Pindah ke direktori proyek
+# Navigate into the project directory
 cd pos-matcha
 
-# Instal seluruh paket dependensi
+# Install dependencies
 npm install
 ```
 
-### 3. Konfigurasi Environment Variables
-Salin file `.env.example` menjadi `.env` (atau `.env.local`) di root direktori proyek, lalu masukkan URL API dan Kunci Anonim dari Dashboard Supabase Anda:
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env` (or `.env.local`) in the project root, then fill in your Supabase Project URL and Anon Key from the Supabase Dashboard:
 ```bash
 cp .env.example .env
 ```
@@ -153,92 +152,49 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-id>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 ```
 
-### 4. Setup Database di Supabase SQL Editor
-Buka dashboard project Supabase Anda, masuk ke menu **SQL Editor**, lalu jalankan isi file [`database.sql`](./database.sql) (atau salin kueri di bawah ini) untuk membuat tabel-tabel yang diperlukan:
+### 4. Setup Database & Storage in Supabase
+1. Open your Supabase project dashboard and navigate to **SQL Editor**.
+2. Copy and execute the contents of [`database.sql`](./database.sql) to create all tables, constraints, indexes, and initial category seed data.
+3. Navigate to **Storage** → **New bucket**, create a bucket named `product-images`, and set it as a **Public bucket**.
+4. Navigate to **Authentication** → **Users** → **Add user** to create an admin/cashier login account.
 
-```sql
--- Buat Tabel Kategori
-CREATE TABLE categories (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  name TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Buat Tabel Produk
-CREATE TABLE products (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  name TEXT NOT NULL,
-  price NUMERIC NOT NULL,
-  stock INTEGER NOT NULL DEFAULT 0,
-  category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
-  image_url TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Buat Tabel Transaksi
-CREATE TABLE transactions (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  total_price NUMERIC NOT NULL,
-  payment_method TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Buat Tabel Detail Item Transaksi
-CREATE TABLE transaction_items (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  transaction_id UUID REFERENCES transactions(id) ON DELETE CASCADE NOT NULL,
-  product_id UUID REFERENCES products(id) ON DELETE SET NULL,
-  quantity INTEGER NOT NULL,
-  price_at_time NUMERIC NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Masukkan Data Kategori Awal (Opsional)
-INSERT INTO categories (name) VALUES 
-('Matcha Latte'),
-('Pure Matcha'),
-('Matcha Blend'),
-('Desserts');
-```
-
-> [!NOTE]
-> Jangan lupa untuk membuat Storage Bucket baru bernama `product-images` di menu **Storage** Supabase dan ubah hak aksesnya menjadi **Public** agar gambar produk dapat dimuat di frontend.
-
-### 5. Jalankan Development Server
+### 5. Run the Development Server
 ```bash
 npm run dev
 ```
-Buka browser Anda dan akses halaman [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 📁 Struktur Direktori Proyek
+## 📁 Project Directory Structure
 
 ```text
 pos-matcha/
 ├── app/
-│   ├── (components)/       # Komponen global kasir (Cart, ProductList, dll.)
+│   ├── (components)/          # Cashier UI components (Cart, ProductCard, ProductList)
 │   ├── admin/
-│   │   ├── (components)/   # Komponen khusus admin (ProductForm, ProductTable, dll.)
-│   │   ├── transactions/   # Sub-page Riwayat Transaksi (/admin/transactions)
-│   │   └── page.tsx        # Dashboard Admin utama (/admin)
+│   │   ├── (components)/      # Admin components (PrintReceiptButton, ProductForm, ProductTable)
+│   │   ├── transactions/      # Transaction History sub-page (/admin/transactions)
+│   │   └── page.tsx           # Admin Dashboard (/admin)
 │   ├── login/
-│   │   └── page.tsx        # Halaman Login Admin (/login)
+│   │   └── page.tsx           # Login page (/login)
 │   ├── favicon.ico
-│   ├── globals.css         # Styling global & Kustomisasi Tema Tailwind v4
-│   └── layout.tsx          # Root Layout aplikasi
+│   ├── globals.css            # Global styles & Tailwind CSS v4 @theme palette
+│   ├── layout.tsx             # Root HTML layout & Geist font configuration
+│   └── page.tsx               # Main Cashier POS page (/)
 ├── hooks/
-│   └── usePos.ts           # React Custom Hook untuk manajemen state POS & transaksi
+│   └── usePos.ts              # Custom hook for POS state, Supabase CRUD, & checkout logic
 ├── lib/
-│   └── supabaseClient.ts   # Inisialisasi Klien Supabase
+│   └── supabaseClient.ts      # Supabase browser client initialization
+├── public/                    # Static public assets (including matcha-hero.png)
 ├── types/
-│   └── index.d.ts          # Type definition / Deklarasi tipe TypeScript
-├── .env                    # Konfigurasi variabel lingkungan (diabaikan oleh git)
-├── .env.example            # Template konfigurasi environment variables
-├── database.sql            # Skema database PostgreSQL / Supabase & seed data
-├── SYSTEM_DELIVERABLES.md  # Dokumentasi lengkap System Deliverables (User Manual, Arsitektur, Deployment)
-├── middleware.ts           # Next.js Middleware untuk proteksi hak akses rute
-├── next.config.ts          # Konfigurasi Next.js
-├── tsconfig.json           # Konfigurasi TypeScript
-└── package.json            # Daftar pustaka dependensi & skrip eksekusi
+│   └── index.d.ts             # TypeScript interfaces (Category, Product, CartItem, Transaction)
+├── .env                       # Local environment credentials (ignored by Git)
+├── .env.example               # Safe environment variable template
+├── database.sql               # PostgreSQL / Supabase DDL schema & seed data
+├── SYSTEM_DELIVERABLES.md     # Full System Deliverables (User Manual, Architecture, Deployment, Test Cases)
+├── middleware.ts              # Next.js SSR auth middleware protecting / and /admin/*
+├── next.config.ts             # Next.js configuration
+├── tsconfig.json              # TypeScript configuration
+└── package.json               # Project dependencies & NPM scripts
 ```
