@@ -1,83 +1,84 @@
 # 📋 SYSTEM DELIVERABLES
 ## POS Matcha (Point of Sale Application)
-**Document Identifier:** Deliverable-02 / DPP401 / Capstone Project  
-**Author / Developer:** Project Team  
+**Course / Document Identifier:** CPP401 — Final Project System Deliverables  
 **Live Production URL:** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)  
 **GitHub Repository:** [https://github.com/dentowahyuu/pos-matcha](https://github.com/dentowahyuu/pos-matcha) (`branch: main`)  
 **System Status:** Fully Operational, Live Deployed & Production-Ready  
-**Date:** November 2026  
+**Date:** December 2026  
 
 ---
 
-## 📑 DAFTAR ISI (TABLE OF CONTENTS)
+## 📑 TABLE OF CONTENTS
 
 1. [Executive Summary & System Overview](#1-executive-summary--system-overview)
-2. [BAGIAN 1: USER MANUAL (PANDUAN PENGGUNA)](#bagian-1-user-manual-panduan-pengguna)
-   - [1.1 Persyaratan Sistem & Akses](#11-persyaratan-sistem--akses)
-   - [1.2 Modul Autentikasi (Login & Logout)](#12-modul-autentikasi-login--logout)
-   - [1.3 Modul Kasir (Point of Sale Workspace)](#13-modul-kasir-point-of-sale-workspace)
-   - [1.4 Modul Transaksi & Pencetakan Struk](#14-modul-transaksi--pencetakan-struk)
-   - [1.5 Modul Manajemen Menu Admin (CRUD)](#15-modul-manajemen-menu-admin-crud)
-   - [1.6 Modul Riwayat Transaksi & Cetak Ulang Struk](#16-modul-riwayat-transaksi--cetak-ulang-struk)
-   - [1.7 Modul Keamanan: Ganti Password Admin](#17-modul-keamanan-ganti-password-admin)
-3. [BAGIAN 2: SOURCE CODE & ARCHITECTURE SPECIFICATION](#bagian-2-source-code--architecture-specification)
-   - [2.1 Tech Stack Detail](#21-tech-stack-detail)
-   - [2.2 Struktur Direktori Proyek](#22-struktur-direktori-proyek)
-   - [2.3 Modul Inti & State Management (`usePos`)](#23-modul-inti--state-management-usepos)
-   - [2.4 Keamanan Route & Middleware (`middleware.ts`)](#24-keamanan-route--middleware-middlewarets)
-   - [2.5 Database Schema & DDL Script (PostgreSQL Supabase)](#25-database-schema--ddl-script-postgresql-supabase)
+2. [PART 1: USER MANUAL](#part-1-user-manual)
+   - [1.1 System Requirements & Access URLs](#11-system-requirements--access-urls)
+   - [1.2 Authentication Module (Login & Logout)](#12-authentication-module-login--logout)
+   - [1.3 Cashier Module (Point of Sale Workspace)](#13-cashier-module-point-of-sale-workspace)
+   - [1.4 Checkout & Receipt Printing Module](#14-checkout--receipt-printing-module)
+   - [1.5 Admin Product Management Module (CRUD)](#15-admin-product-management-module-crud)
+   - [1.6 Transaction History & Receipt Reprint Module](#16-transaction-history--receipt-reprint-module)
+   - [1.7 Security Module: Change Admin Password](#17-security-module-change-admin-password)
+3. [PART 2: SOURCE CODE & ARCHITECTURE SPECIFICATION](#part-2-source-code--architecture-specification)
+   - [2.1 Tech Stack Specification](#21-tech-stack-specification)
+   - [2.2 Project Directory Structure](#22-project-directory-structure)
+   - [2.3 Core Logic & State Management (`usePos`)](#23-core-logic--state-management-usepos)
+   - [2.4 Route Protection & Middleware (`middleware.ts`)](#24-route-protection--middleware-middlewarets)
+   - [2.5 Database Schema & DDL Script (PostgreSQL / Supabase)](#25-database-schema--ddl-script-postgresql--supabase)
    - [2.6 Source Code Repository & Git Access](#26-source-code-repository--git-access)
-4. [BAGIAN 3: DEPLOYMENT FILES & INSTALLATION GUIDE](#bagian-3-deployment-files--installation-guide)
-   - [3.1 Panduan Instalasi Lokal (Local Environment Setup)](#31-panduan-instalasi-lokal-local-environment-setup)
-   - [3.2 Konfigurasi Database & Storage di Supabase](#32-konfigurasi-database--storage-di-supabase)
+4. [PART 3: DEPLOYMENT FILES & INSTALLATION GUIDE](#part-3-deployment-files--installation-guide)
+   - [3.1 Local Environment Setup](#31-local-environment-setup)
+   - [3.2 Database & Storage Configuration in Supabase](#32-database--storage-configuration-in-supabase)
    - [3.3 Environment Variables Reference](#33-environment-variables-reference)
-   - [3.4 Panduan Deployment Produksi (Vercel Platform)](#34-panduan-deployment-produksi-vercel-platform)
+   - [3.4 Production Deployment Guide (Vercel Platform)](#34-production-deployment-guide-vercel-platform)
    - [3.5 Build & Health Check Scripts](#35-build--health-check-scripts)
-5. [BAGIAN 4: VERIFIKASI SISTEM & TEST CASES](#bagian-4-verifikasi-sistem--test-cases)
-   - [4.1 Matriks Pengujian Sistem (System Verification Matrix)](#41-matriks-pengujian-sistem-system-verification-matrix)
+5. [PART 4: SYSTEM VERIFICATION & TEST CASES](#part-4-system-verification--test-cases)
+   - [4.1 System Verification Matrix](#41-system-verification-matrix)
 
 ---
 
 # 1. Executive Summary & System Overview
 
-Aplikasi **POS Matcha** adalah sistem kasir berbasis web (*cloud Point of Sale*) yang dirancang khusus untuk mengelola operasional penjualan kedai minuman dan makanan berbahan dasar matcha premium. 
+**POS Matcha** is a cloud-based web Point of Sale (POS) application built to streamline sales and inventory operations for a specialty matcha beverage store.
 
-### Karakteristik Utama Sistem:
-* **Target Pengguna:** Kasir/Barista (pencatatan pesanan & pembayaran) dan Admin/Pemilik Kedai (manajemen produk, stok, laporan, dan keamanan).
-* **Arsitektur:** Jamstack Modern menggunakan **Next.js (App Router)** dan **Supabase Backend-as-a-Service**.
-* **Keamanan:** Proteksi rute berbasis sesi terotentikasi (*Cookie-based SSR Auth Middleware*).
-* **Desain:** Mengusung filosofi *Japanese Zen Minimalism* dengan palet warna hijau matcha organik dan tipografi modern yang responsif di perangkat desktop maupun seluler (*mobile-friendly*).
+### Key System Highlights:
+* **Target Users:** Cashiers/Baristas (order entry, cart adjustments, checkout, and receipt printing) and Administrators/Store Owners (menu CRUD, inventory stock updates, sales history tracking, and password management).
+* **Architecture:** Modern full-stack web architecture powered by **Next.js (App Router)** and **Supabase Backend-as-a-Service** (PostgreSQL, Authentication, and Object Storage).
+* **Security:** Server-side session verification using Next.js SSR Middleware (`@supabase/ssr`) that protects all cashier and admin routes.
+* **UI/UX Design:** Built around a calm *Japanese organic matcha* palette with responsive desktop and mobile drawer layouts.
 
 ---
 
-# BAGIAN 1: USER MANUAL (PANDUAN PENGGUNA)
+# PART 1: USER MANUAL
 
-## 1.1 Persyaratan Sistem & Akses
+## 1.1 System Requirements & Access URLs
 
-### Tautan Akses Sistem (System Access URLs):
+### System Access URLs:
 * **Live Production URL:** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)
-* **Local Development URL:** `http://localhost:3000/`
 * **Default Login Route:** [https://pos-matcha.vercel.app/login](https://pos-matcha.vercel.app/login)
+* **Local Development URL:** `http://localhost:3000/`
 
-### Kebutuhan Perangkat Keras & Lunak:
-| Komponen | Spesifikasi Minimum | Rekomendasi |
+### Hardware & Software Requirements:
+| Component | Minimum Requirement | Recommended |
 | :--- | :--- | :--- |
-| **Perangkat** | PC / Laptop / Tablet / Smartphone | Layar Tablet atau Laptop (1080p) |
-| **Web Browser** | Google Chrome 100+, Edge 100+, Safari 15+ | Google Chrome / Chromium Browser |
-| **Koneksi Internet** | 1 Mbps stabil (Online Cloud POS) | 5 Mbps+ Wi-Fi / LAN |
-| **Printer Struk** | Printer Standar / Thermal POS Printer (58mm / 80mm) | Thermal Receipt Printer ESC/POS |
+| **Device** | PC / Laptop / Tablet / Smartphone | Tablet or Laptop (1080p display) |
+| **Web Browser** | Google Chrome 100+, Microsoft Edge 100+, Safari 15+ | Latest Google Chrome / Chromium |
+| **Internet Connection** | Stable 1 Mbps connection (Cloud POS) | 5 Mbps+ Wi-Fi / LAN |
+| **Receipt Printer** | Standard printer / Thermal POS Printer (58mm / 80mm) | ESC/POS Thermal Receipt Printer |
 
 ---
 
-## 1.2 Modul Autentikasi (Login & Logout)
+## 1.2 Authentication Module (Login & Logout)
 
-Aplikasi menerapkan sistem keamanan terpusat. Halaman kasir dan admin tidak dapat diakses tanpa sesi login aktif.
+The application enforces centralized authentication. Neither the cashier workspace (`/`) nor the admin dashboard (`/admin`) can be accessed without an active authenticated session.
+
+*(Note: Because the live interface is localized in Indonesian for store operations, actual button labels appear in Indonesian as noted below.)*
 
 ```
 +-----------------------------------------------------------+
-|                        HALAMAN LOGIN                      |
+|                         LOGIN PAGE                        |
 |                                                           |
-|       [ Logo Daun ] Matcha POS                            |
+|       [ Leaf Icon ] Matcha POS                            |
 |       "Keindahan dalam kesederhanaan."                   |
 |                                                           |
 |       +---------------------------------------------+     |
@@ -89,138 +90,131 @@ Aplikasi menerapkan sistem keamanan terpusat. Halaman kasir dan admin tidak dapa
 +-----------------------------------------------------------+
 ```
 
-### Langkah Login:
-1. Buka browser dan arahkan URL ke alamat sistem (misal: `http://localhost:3000` atau URL hosting Vercel).
-2. Jika belum login, sistem otomatis mengalihkan ke `/login`.
-3. Masukkan **Alamat Email** dan **Kata Sandi** yang telah didaftarkan.
-4. Klik tombol **MASUK SEKARANG**.
-5. Jika kredensial valid, pengguna langsung diarahkan ke halaman utama **Aplikasi Kasir**. Jika salah, notifikasi kesalahan (*alert*) akan ditampilkan.
+### How to Sign In:
+1. Open the browser and navigate to the application URL (`https://pos-matcha.vercel.app/` or `http://localhost:3000`).
+2. Unauthenticated visitors are automatically redirected to `/login`.
+3. Enter your registered **Email** (*Alamat Email*) and **Password** (*Kata Sandi*).
+4. Click **MASUK SEKARANG** (*Sign In Now*).
+5. Upon successful authentication, the user is redirected to the main **Cashier Workspace (`/`)**. Invalid credentials display an inline error alert.
 
-### Langkah Logout:
-1. Buka menu **Panel Admin** melalui tombol navigasi di pojok kanan atas.
-2. Klik tombol berwarna merah **KELUAR** (`SignOut`).
-3. Sesi otentikasi akan dihapus secara aman dari *cookie* dan pengguna dikembalikan ke halaman login.
+### How to Sign Out:
+1. Navigate to **Panel Admin** from the top-right header button on the cashier page.
+2. Click the red **KELUAR** (*Sign Out*) button in the admin header.
+3. The session cookie is cleared and the user is redirected back to `/login`.
 
 ---
 
-## 1.3 Modul Kasir (Point of Sale Workspace)
+## 1.3 Cashier Module (Point of Sale Workspace)
 
-Halaman utama kasir (`/`) menyediakan antarmuka cepat dengan dua bagian: **Katalog Produk** (sisi kiri) dan **Keranjang Belanja / Cart** (sisi kanan).
+The main cashier page (`/`) provides a split layout featuring the **Product Catalog** on the left and the **Shopping Cart** (*Daftar Belanja*) on the right (accessible via a floating cart button and slide-over drawer on mobile devices).
 
 ```
 +--------------------------------------------------------------------------+
 | [Leaf] Matcha POS | Premium Beverages            [ Panel Admin (Gear) ] |
 +--------------------------------------------------------------------------+
-| [Semua Menu] [Matcha Latte] [Pure Matcha] ...   | Cari: [ matcha...    ] |
+| [Semua Menu] [Matcha Latte] [Pure Matcha] ...   | Search: [ matcha...  ] |
 +-------------------------------------------------+------------------------+
-| +-------------------+   +-------------------+   | DAFTAR BELANJA         |
-| | [Gambar Matcha]   |   | [Gambar Latte]    |   | ---------------------- |
+| +-------------------+   +-------------------+   | DAFTAR BELANJA (CART)  |
+| | [Matcha Image]    |   | [Latte Image]     |   | ---------------------- |
 | | Uji Matcha        |   | Matcha Latte Cold |   | Uji Matcha   x2        |
 | | Rp 25.000 (Stok:8)|   | Rp 30.000 (Stok:5)|   | Rp 50.000  [-] 2 [+] X |
-| | [+ Tambah]        |   | [+ Tambah]        |   |                        |
-| +-------------------+   +-------------------+   | METODE BAYAR:          |
-| +-------------------+   +-------------------+   | [ TUNAI ]   [ QRIS ]   |
-| | Ceremonial Grade  |   | Matcha Dessert    |   | ---------------------- |
-| | Rp 45.000 (Stok:2)|   | Rp 35.000 (HABIS) |   | TOTAL: Rp 50.000       |
-| | [+ Tambah]        |   | [ Habis ]         |   | [  BAYAR SEKARANG   ]  |
-| +-------------------+   +-------------------+   +------------------------+
+| +-------------------+   +-------------------+   |                        |
+| +-------------------+   +-------------------+   | PAYMENT METHOD:        |
+| | Ceremonial Grade  |   | Matcha Dessert    |   | [ TUNAI ]   [ QRIS ]   |
+| | Rp 45.000 (Stok:2)|   | Rp 35.000 (HABIS) |   | ---------------------- |
+| +-------------------+   +-------------------+   | TOTAL: Rp 50.000       |
+|                                                 | [  BAYAR SEKARANG   ]  |
++-------------------------------------------------+------------------------+
 ```
 
-### Langkah Operasional Kasir:
-1. **Filter Berdasarkan Kategori:** Klik salah satu *tab* kategori (misal: *Matcha Latte*, *Pure Matcha*, atau *Semua Menu*).
-2. **Pencarian Produk:** Ketik nama produk pada kolom pencarian di pojok kanan atas filter untuk menemukan menu secara instan.
-3. **Menambah Menu ke Keranjang:**
-   - Klik kartu produk atau tombol **Tambah**.
-   - Produk otomatis masuk ke keranjang di sisi kanan.
-   - Jika stok produk `0`, tombol produk berstatus non-aktif (*Stok Habis*).
-4. **Mengatur Kuantitas Pesanan:**
-   - Klik ikon `+` (Tambah) untuk menambah porsi.
-   - Klik ikon `-` (Kurang) untuk mengurangi porsi (jika dikurangi di bawah 1, produk otomatis terhapus dari keranjang).
-   - Klik ikon `Trash` untuk menghapus item langsung dari keranjang.
-   - *Catatan:* Sistem secara otomatis membatasi penambahan jumlah agar tidak melebihi stok yang tersedia di database.
+### Cashier Operating Steps:
+1. **Filter by Category:** Click any category pill at the top (e.g., **Semua Menu** / *All Menu*, *Matcha Latte*, *Pure Matcha*).
+2. **Search Products:** Type a product name into the search input (*Cari produk matcha...*) to filter the grid instantaneously.
+3. **Add Products to Cart:**
+   - Click any available product card to add 1 unit to the cart.
+   - Product cards with `0` stock display an out-of-stock overlay (**HABIS**) and are disabled.
+   - Cards that reach maximum available stock display a **Maks di Keranjang** (*Max in Cart*) badge to prevent overselling.
+4. **Adjust Order Quantities:**
+   - Click `+` to increment quantity (capped at current stock).
+   - Click `-` to decrement quantity (reducing below `1` removes the item from the cart).
+   - Click the `Trash` icon to remove an item immediately.
 
 ---
 
-## 1.4 Modul Transaksi & Pencetakan Struk
+## 1.4 Checkout & Receipt Printing Module
 
-### Langkah Melakukan Checkout:
-1. Pastikan produk dan jumlah pesanan di keranjang belanja sudah sesuai.
-2. Pilih metode pembayaran pada tab **Metode Pembayaran**:
-   - **TUNAI (`CASH`):** Pembayaran secara tunai langsung.
-   - **QRIS (`QRIS`):** Pembayaran non-tunai melalui scan QRIS.
-3. Periksa nominal pada baris **TOTAL**.
-4. Klik tombol **BAYAR SEKARANG**.
-5. Sistem akan:
-   - Mencatat transaksi ke tabel `transactions`.
-   - Mencatat setiap rincian item ke tabel `transaction_items` (termasuk harga saat transaksi).
-   - Mengurangi stok produk di tabel `products` secara otomatis.
-   - Mengosongkan keranjang belanja.
-   - Menampilkan modal pop-up **Pembayaran Sukses**.
+### Checkout Steps:
+1. Verify all items and quantities in the cart sidebar.
+2. Select a payment method under **Metode Pembayaran**:
+   - **TUNAI (`CASH`):** Cash payment.
+   - **QRIS (`QRIS`):** Digital QRIS payment.
+3. Review the calculated **TOTAL** amount.
+4. Click **BAYAR SEKARANG** (*Pay Now*).
+5. The system executes the checkout transaction:
+   - Inserts a new record into `transactions`.
+   - Inserts each item into `transaction_items` (storing `price_at_time`).
+   - Updates `products` to deduct sold quantities from `stock`.
+   - Clears the cart and displays the **Pembayaran Sukses** (*Payment Successful*) receipt modal.
 
-### Langkah Mencetak Struk:
-1. Pada pop-up **Pembayaran Sukses**, klik tombol **Cetak Struk**.
-2. Jendela cetak browser (*print dialog*) akan terbuka secara otomatis dengan format struk belanja POS (ukuran lebar 58mm/80mm siap cetak).
-3. Pilih printer struk fisik atau pilih opsi **Save as PDF** untuk mencetak struk secara digital.
-4. Klik **Tutup** untuk kembali ke mode kasir siap melayani pelanggan berikutnya.
+### Receipt Printing Steps:
+1. Inside the **Pembayaran Sukses** modal, click **Cetak Struk** (*Print Receipt*).
+2. A new print-formatted window opens automatically with a thermal-friendly receipt layout (58mm/80mm compatible), triggering the browser print dialog.
+3. Select a physical receipt printer or choose **Save as PDF**.
+4. Click **Tutup** (*Close*) to dismiss the modal and start the next order.
 
 ---
 
-## 1.5 Modul Manajemen Menu Admin (CRUD)
+## 1.5 Admin Product Management Module (CRUD)
 
-Akses melalui URL `/admin` atau klik tombol **Panel Admin** pada header kasir.
+Access via `/admin` or by clicking **Panel Admin** in the cashier header.
 
 ```
 +--------------------------------------------------------------------------+
 | [Leaf] Panel Pengelola | Admin: admin@pos.com                            |
 | [ RIWAYAT ]  [ APLIKASI KASIR ]  [ PASSWORD ]  [ KELUAR ]               |
 +------------------------------------+-------------------------------------+
-| FORM TAMBAH / UBAH MENU            | DAFTAR MENU PRODUK                  |
+| ADD / EDIT MENU FORM               | PRODUCT MENU LIST                   |
 | ---------------------------------- | ----------------------------------- |
-| Nama Menu  : [ Matcha Float      ] | [Foto] Matcha Latte                 |
-| Harga (Rp) : [ 32000             ] | Kategori: Beverages                 |
-| Stok       : [ 20                ] | Harga: Rp 28.000 | Stok: 15         |
-| Kategori   : [ Matcha Blend    v ] | [ Ubah ]  [ Hapus ]                 |
-| Foto Menu  : [ Pilih File...     ] | ----------------------------------- |
-|                                    | [Foto] Matcha Roll Cake             |
-| [ SIMPAN PRODUK ]                  | Kategori: Desserts                  |
-| (atau Batal Edit jika mode ubah)   | Harga: Rp 35.000 | Stok: 7          |
-|                                    | [ Ubah ]  [ Hapus ]                 |
+| Name       : [ Matcha Float      ] | [Img] Matcha Latte                  |
+| Price (Rp) : [ 32000             ] | Price: Rp 28.000 | Stock: 15 pcs    |
+| Stock      : [ 20                ] | [ Ubah ]  [ Hapus ]                 |
+| Category   : [ Matcha Blend    v ] | ----------------------------------- |
+| Image      : [ Choose File...    ] | [Img] Matcha Roll Cake              |
+|                                    | Price: Rp 35.000 | Stock: 7 pcs     |
+| [ TAMBAH PRODUK / SIMPAN PERUBAHAN]| [ Ubah ]  [ Hapus ]                 |
 +------------------------------------+-------------------------------------+
 ```
 
-### 1. Menambah Menu Baru:
-1. Isi **Nama Produk** (contoh: *Matcha Ice Cream*).
-2. Masukkan **Harga** (angka tanpa titik/koma, contoh: `25000`).
-3. Masukkan jumlah **Stok** awal (contoh: `50`).
-4. Pilih **Kategori** produk dari *dropdown*.
-5. (Opsional) Klik **Pilih File** untuk mengunggah foto menu (format `.jpg`, `.png`, atau `.webp`).
-6. Klik **SIMPAN PRODUK**. Foto akan otomatis diunggah ke Supabase Storage Bucket `product-images` dan data tersimpan ke tabel produk.
+### 1. Create a New Product:
+1. Enter **Nama Produk** (*Product Name*).
+2. Enter **Harga (Rp)** (*Price*) and initial **Stok** (*Stock*).
+3. Select a **Kategori** (*Category*) from the dropdown.
+4. *(Optional)* Choose an image file under **Gambar Produk (Opsional)**.
+5. Click **TAMBAH PRODUK** (*Add Product*). If an image is selected, it is uploaded to the `product-images` bucket in Supabase Storage and its public URL is saved with the product record.
 
-### 2. Mengubah Menu (Update):
-1. Pada tabel *Daftar Menu Produk*, klik tombol **Ubah** pada baris produk yang ingin disunting.
-2. Form di sebelah kiri akan berubah menjadi mode **Ubah Menu** dan terisi data produk tersebut.
-3. Lakukan pengeditan nama, harga, stok, kategori, atau ganti foto jika diperlukan.
-4. Klik **SIMPAN PRODUK** untuk memperbarui data, atau klik **Batal Edit** untuk membatalkan.
+### 2. Update an Existing Product:
+1. Click **Ubah** (*Edit*) next to the desired product in the table.
+2. The left-hand form switches to edit mode (**Ubah Menu**) and pre-fills the product's current values.
+3. Modify any fields or upload a replacement image (leave the file input empty to keep the current image).
+4. Click **SIMPAN PERUBAHAN** (*Save Changes*), or click **Batal Edit** (*Cancel Edit*) to abort.
 
-### 3. Menghapus Menu (Delete):
-1. Klik tombol **Hapus** pada produk terkait.
-2. Sistem akan menampilkan konfirmasi: *"Apakah Anda yakin ingin menghapus produk ini?"*.
-3. Klik **OK**.
-4. **Proteksi Integritas Data:** Jika produk tersebut sudah pernah memiliki riwayat transaksi, sistem akan menolak penghapusan dengan peringatan:
+### 3. Delete a Product:
+1. Click **Hapus** (*Delete*) on the target product row and confirm the browser prompt.
+2. **Referential Integrity Protection:** Before deleting, the system checks `transaction_items`. If the product has been sold in any past transaction, deletion is blocked with an alert:
    > *"Gagal hapus: Produk ini sudah memiliki riwayat transaksi. Menghapusnya akan merusak data laporan."*
-   Hal ini untuk menjamin keaslian data audit pembukuan keuangan toko.
+   This ensures historical sales reports remain accurate.
 
 ---
 
-## 1.6 Modul Riwayat Transaksi & Cetak Ulang Struk
+## 1.6 Transaction History & Receipt Reprint Module
 
-Akses melalui menu Admin -> tombol **RIWAYAT** (`/admin/transactions`).
+Access via **Panel Admin** → **RIWAYAT** (`/admin/transactions`).
 
 ```
 +--------------------------------------------------------------------------+
-| [Clock] Riwayat Transaksi | Laporan Penjualan     [ <- KEMBALI KE ADMIN ]|
+| [Clock] Riwayat Transaksi | Sales Report          [ <- KEMBALI KE ADMIN ]|
 +--------------------------------------------------------------------------+
-| ID / WAKTU        | DETAIL ITEM PEMBELIAN          | TOTAL & AKSI        |
+| ID / TIMESTAMP    | ITEM DETAILS                   | TOTAL & ACTION      |
 | ----------------- | ------------------------------ | ------------------- |
 | #a1b2c3d4         | - Matcha Latte Cold x2         | Rp 60.000           |
 | 16/11/2026, 10:15 |   Rp 60.000                    |                     |
@@ -232,107 +226,106 @@ Akses melalui menu Admin -> tombol **RIWAYAT** (`/admin/transactions`).
 +--------------------------------------------------------------------------+
 ```
 
-### Fitur Riwayat Transaksi:
-1. **Daftar Kronologis:** Transaksi diurutkan dari yang paling baru (`order by created_at desc`).
-2. **Detail Komprehensif:** Menampilkan ID transaksi unik (UUID 8 karakter pertama), tanggal & jam, metode pembayaran (badge CASH / QRIS), serta nama dan jumlah tiap menu yang dipesan.
-3. **Cetak Ulang Struk (Reprint):** Jika pelanggan meminta struk fisik ulang beberapa hari kemudian, kasir/admin cukup menekan tombol **Cetak Struk** pada baris transaksi tersebut.
+### Key Features:
+1. **Chronological Sales Log:** Lists all transactions ordered newest-first (`created_at DESC`).
+2. **Complete Order Breakdown:** Displays the shortened transaction ID (`#xxxxxxxx`), localized timestamp, payment method badge (`CASH` or `QRIS`), itemized menu names, quantities, line subtotals (using historical `price_at_time`), and grand total.
+3. **Receipt Reprint:** Click **Cetak Struk** (*Print Receipt*) on any row to open the formatted receipt print window for that historical transaction.
 
 ---
 
-## 1.7 Modul Keamanan: Ganti Password Admin
+## 1.7 Security Module: Change Admin Password
 
-Akses melalui menu Admin -> tombol **PASSWORD** (`Key` icon).
+Access via **Panel Admin** → **PASSWORD** button (`Key` icon).
 
-1. Klik tombol **PASSWORD** di header Admin.
-2. Pop-up modal **Ganti Password** akan muncul.
-3. Masukkan **Password Baru** (minimal 6 karakter).
-4. Masukkan kembali pada kolom **Konfirmasi Password Baru**.
-5. Klik **SIMPAN PASSWORD**.
-6. Sistem memverifikasi kecocokan password dan langsung memperbarui kredensial di layanan Supabase Auth tanpa perlu tautan email reset.
+1. Click **PASSWORD** in the admin header bar.
+2. Enter **Password Baru** (*New Password*, minimum 6 characters) and **Konfirmasi Password Baru** (*Confirm New Password*).
+3. Click **SIMPAN PASSWORD** (*Save Password*).
+4. The app validates password confirmation and minimum length, then updates the active user's credentials directly via `supabase.auth.updateUser({ password: newPassword })`.
 
 ---
 
-# BAGIAN 2: SOURCE CODE & ARCHITECTURE SPECIFICATION
+# PART 2: SOURCE CODE & ARCHITECTURE SPECIFICATION
 
-## 2.1 Tech Stack Detail
+## 2.1 Tech Stack Specification
 
-| Layer | Teknologi | Versi | Peran dalam Sistem |
+| Layer | Technology | Version | Role in System |
 | :--- | :--- | :--- | :--- |
-| **Framework** | Next.js (App Router) | 16.1.1 | Framework React fullstack, routing server-client, & bundling aset |
-| **UI Library** | React | 19.2.3 | Komponen antarmuka deklaratif berbasis hook |
-| **Language** | TypeScript | 5.x | Static typing untuk meminimalisir runtime bugs |
-| **Styling** | TailwindCSS | 4.x | CSS Engine dengan token tema `@theme` untuk palet organik matcha |
-| **Icons** | @phosphor-icons/react | 2.1.10 | Ikon UI modern konsisten |
-| **Backend & Auth** | Supabase SSR & JS | 2.89.0 / 0.8.0 | Layanan Backend-as-a-Service (PostgreSQL, Auth, Storage) |
-| **Fonts** | Geist Sans & Mono | Built-in | Tipografi sans-serif modern |
+| **Framework** | Next.js (App Router) | 16.1.1 | Full-stack React framework, file-based routing, & production bundling |
+| **UI Library** | React | 19.2.3 | Declarative component-based user interface |
+| **Language** | TypeScript | 5.x | Static type checking for reliability and maintainability |
+| **Styling** | Tailwind CSS | 4.x | Utility-first styling with custom `@theme` tokens in `globals.css` |
+| **Icons** | @phosphor-icons/react | 2.1.10 | Consistent minimalist icon library |
+| **Backend & Auth** | Supabase SSR & JS | 2.89.0 / 0.8.0 | Backend-as-a-Service (PostgreSQL, Auth, & Storage) |
+| **Fonts** | Geist Sans & Mono | Built-in (`next/font`) | Optimized typography |
 
 ---
 
-## 2.2 Struktur Direktori Proyek
+## 2.2 Project Directory Structure
 
-```
+```text
 pos-matcha/
 ├── app/
-│   ├── (components)/             # Komponen modular antarmuka Kasir
-│   │   ├── Cart.tsx              # Sidebar keranjang belanja & modal struk
-│   │   ├── ProductCard.tsx       # Kartu display per menu produk
-│   │   └── ProductList.tsx       # Grid daftar katalog menu produk
-│   ├── admin/                    # Rute Dasbor Admin (/admin)
-│   │   ├── (components)/         # Komponen khusus admin
-│   │   │   ├── PrintReceiptButton.tsx # Komponen tombol cetak ulang struk
-│   │   │   ├── ProductForm.tsx   # Form input/edit produk & upload foto
-│   │   │   └── ProductTable.tsx  # Tabel daftar menu & aksi Ubah/Hapus
-│   │   ├── transactions/         # Rute Riwayat Transaksi (/admin/transactions)
-│   │   │   └── page.tsx          # Halaman tabel log riwayat transaksi
-│   │   └── page.tsx              # Halaman utama dasbor admin
-│   ├── login/                    # Rute Autentikasi Pengguna (/login)
-│   │   └── page.tsx              # Halaman form login dengan visual hero
-│   ├── globals.css               # Styling global & konfigurasi tema matcha Tailwind v4
-│   ├── layout.tsx                # Root layout HTML & deklarasi font
-│   └── page.tsx                  # Halaman kasir utama (Point of Sale)
+│   ├── (components)/              # Cashier UI components
+│   │   ├── Cart.tsx               # Shopping cart sidebar, payment selector, & receipt modal
+│   │   ├── ProductCard.tsx        # Individual product card with stock indicators
+│   │   └── ProductList.tsx        # Responsive grid wrapper for product cards
+│   ├── admin/                     # Admin Dashboard route (/admin)
+│   │   ├── (components)/          # Admin-specific UI components
+│   │   │   ├── PrintReceiptButton.tsx # Historical receipt reprint trigger
+│   │   │   ├── ProductForm.tsx    # Create/Edit product form with image upload
+│   │   │   └── ProductTable.tsx   # Product inventory table with Edit/Delete actions
+│   │   ├── transactions/          # Transaction History route (/admin/transactions)
+│   │   │   └── page.tsx           # Chronological sales history view
+│   │   └── page.tsx               # Admin Dashboard main page
+│   ├── login/                     # Authentication route (/login)
+│   │   └── page.tsx               # Split-panel login page with matcha hero artwork
+│   ├── globals.css                # Global styles & Tailwind v4 custom matcha theme
+│   ├── layout.tsx                 # Root HTML layout & metadata
+│   └── page.tsx                   # Main Cashier POS workspace (/)
 ├── hooks/
-│   └── usePos.ts                 # Custom Hook pusat state management kasir & admin
+│   └── usePos.ts                  # Custom React hook for POS state & Supabase operations
 ├── lib/
-│   └── supabaseClient.ts         # Inisialisasi Supabase Browser Client
-├── public/                       # Aset publik statis (gambar hero, logo, ikon)
-│   └── matcha-hero.png           # Gambar hero untuk panel login
+│   └── supabaseClient.ts          # Supabase browser client instance
+├── public/                        # Static public assets
+│   └── matcha-hero.png            # Hero image rendered on the login page
 ├── types/
-│   └── index.d.ts                # TypeScript Interface & Type Definitions
-├── .env                          # File konfigurasi kredensial (Local Env)
-├── middleware.ts                 # Next.js Server Middleware untuk proteksi route
-├── next.config.ts                # Konfigurasi Next.js
-├── package.json                  # Definisi paket dependensi & skrip NPM
-└── tsconfig.json                 # Konfigurasi kompilator TypeScript
+│   └── index.d.ts                 # TypeScript interfaces (Category, Product, CartItem, Transaction)
+├── .env                           # Local environment variables (gitignored)
+├── .env.example                   # Safe template for environment variables
+├── database.sql                   # PostgreSQL / Supabase DDL schema & seed data
+├── middleware.ts                  # Next.js Edge Middleware for route protection
+├── next.config.ts                 # Next.js configuration
+├── package.json                   # Dependencies and NPM scripts
+└── tsconfig.json                  # TypeScript compiler configuration
 ```
 
 ---
 
-## 2.3 Modul Inti & State Management (`usePos`)
+## 2.3 Core Logic & State Management (`usePos`)
 
-Semua interaksi logika transaksi kasir dan mutasi data dikonsolidasi di dalam hook [`hooks/usePos.ts`](https://github.com/dentowahyuu/pos-matcha/blob/main/hooks/usePos.ts):
+All cashier state, product CRUD operations, and checkout transactions are centralized inside [`hooks/usePos.ts`](https://github.com/dentowahyuu/pos-matcha/blob/main/hooks/usePos.ts):
 
-* `fetchProducts()` & `fetchCategories()`: Pengambilan data real-time dari Supabase.
-* `addProduct()` & `updateProduct()`: Mengunggah berkas gambar ke *bucket* `product-images`, memperoleh URL publik, dan menyimpan *payload* produk ke database.
-* `deleteProduct()`: Melakukan validasi relasi pada tabel `transaction_items` sebelum menghapus produk demi menjaga integritas data.
-* `addToCart()` & `updateQuantity()`: Memvalidasi ketersediaan stok fisik produk secara presisi agar tidak terjadi *overselling*.
-* `handleCheckout()`: Menjalankan *batch transaction* (membuat rekod transaksi, menyisipkan item transaksi, dan mengurangi kuantitas stok produk).
+* `fetchProducts()` & `fetchCategories()`: Fetches sorted products and categories from Supabase PostgreSQL.
+* `addProduct()` & `updateProduct()`: Uploads optional product images to the `product-images` storage bucket, retrieves public URLs, and inserts/updates records in `products`.
+* `deleteProduct()`: Queries `transaction_items` count before deletion to prevent deleting products referenced by historical transactions.
+* `addToCart()` & `updateQuantity()`: Enforces stock boundaries so cart quantities cannot exceed available product inventory.
+* `handleCheckout()`: Creates a new row in `transactions`, inserts line items into `transaction_items`, deducts product `stock`, resets the cart, and returns the created transaction for receipt rendering.
 
 ---
 
-## 2.4 Keamanan Route & Middleware (`middleware.ts`)
+## 2.4 Route Protection & Middleware (`middleware.ts`)
 
-Sistem menerapkan validasi sesi tingkat server (*Server-side Edge Execution*) di [`middleware.ts`](https://github.com/dentowahyuu/pos-matcha/blob/main/middleware.ts):
+Server-side session verification is handled in [`middleware.ts`](https://github.com/dentowahyuu/pos-matcha/blob/main/middleware.ts):
 
 ```typescript
-// Cuplikan Logika Proteksi Middleware
+// Route protection logic in middleware.ts
 export async function middleware(request: NextRequest) {
-  // Inisialisasi server client supabase dengan cookie session
   const { data: { user } } = await supabase.auth.getUser()
 
   const isHomePage = request.nextUrl.pathname === '/'
   const isAdminPage = request.nextUrl.pathname.startsWith('/admin')
 
-  // Jika belum login dan mencoba mengakses kasir atau admin -> alihkan ke /login
+  // Redirect unauthenticated requests to /login
   if (!user && (isHomePage || isAdminPage)) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
@@ -342,23 +335,23 @@ export async function middleware(request: NextRequest) {
 
 ---
 
-## 2.5 Database Schema & DDL Script (PostgreSQL Supabase)
+## 2.5 Database Schema & DDL Script (PostgreSQL / Supabase)
 
-Berikut adalah skrip lengkap DDL SQL untuk inisialisasi basis data pada Supabase SQL Editor:
+The complete SQL initialization script is also provided as [`database.sql`](https://github.com/dentowahyuu/pos-matcha/blob/main/database.sql) in the repository root:
 
 ```sql
 -- 1. EXTENSIONS
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 2. TABEL KATEGORI (categories)
-CREATE TABLE categories (
+-- 2. CATEGORIES TABLE
+CREATE TABLE IF NOT EXISTS categories (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 3. TABEL PRODUK (products)
-CREATE TABLE products (
+-- 3. PRODUCTS TABLE
+CREATE TABLE IF NOT EXISTS products (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   price NUMERIC NOT NULL CHECK (price >= 0),
@@ -368,16 +361,16 @@ CREATE TABLE products (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 4. TABEL TRANSAKSI (transactions)
-CREATE TABLE transactions (
+-- 4. TRANSACTIONS TABLE
+CREATE TABLE IF NOT EXISTS transactions (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   total_price NUMERIC NOT NULL CHECK (total_price >= 0),
   payment_method TEXT NOT NULL CHECK (payment_method IN ('CASH', 'QRIS')),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 5. TABEL ITEM TRANSAKSI (transaction_items)
-CREATE TABLE transaction_items (
+-- 5. TRANSACTION ITEMS TABLE
+CREATE TABLE IF NOT EXISTS transaction_items (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   transaction_id UUID REFERENCES transactions(id) ON DELETE CASCADE NOT NULL,
   product_id UUID REFERENCES products(id) ON DELETE SET NULL,
@@ -386,157 +379,158 @@ CREATE TABLE transaction_items (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 6. DATA MASTER AWAL (SEED DATA)
-INSERT INTO categories (name) VALUES 
-('Matcha Latte'),
-('Pure Matcha'),
-('Matcha Blend'),
-('Desserts');
+-- 6. INDEXES
+CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_transaction_items_transaction_id ON transaction_items(transaction_id);
+CREATE INDEX IF NOT EXISTS idx_transaction_items_product_id ON transaction_items(product_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_created_at ON transactions(created_at DESC);
+
+-- 7. INITIAL SEED DATA
+INSERT INTO categories (name) VALUES
+  ('Matcha Latte'),
+  ('Pure Matcha'),
+  ('Matcha Blend'),
+  ('Desserts');
 ```
 
 ---
 
 ## 2.6 Source Code Repository & Git Access
 
-Untuk efisiensi dan kemudahan peninjauan kode (*code review*), seluruh *source code* proyek ini dikelola dan disimpan secara terpusat pada repositori GitHub resmi:
+All source code, database scripts, and documentation are hosted publicly on GitHub for review and reproducibility:
 
-* **Platform Repositori:** GitHub
-* **URL Repositori Resmi:** [https://github.com/dentowahyuu/pos-matcha](https://github.com/dentowahyuu/pos-matcha)
+* **Repository Platform:** GitHub
+* **Repository URL:** [https://github.com/dentowahyuu/pos-matcha](https://github.com/dentowahyuu/pos-matcha)
 * **Live Deployment URL (Vercel):** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)
-* **Branch Produksi (Production / Live):** `main`
-* **Branch Pengembangan (Development):** `master`
-* **Alur Kerja Git (Branching & Deployment Strategy):**
-  Sistem menerapkan alur kerja profesional (*Git Flow*). Setiap fitur baru dan pembaruan kode dikerjakan di branch `master`. Setelah dinyatakan stabil, dibuatkan **Pull Request (PR)** dari `master` ke branch `main`. Penggabungan (*merge*) ke branch `main` akan secara otomatis memicu proses *Continuous Deployment* (CI/CD) ke server produksi Vercel.
-* **Git Clone URL (Production):**
+* **Production Branch:** `main`
+* **Development Branch:** `master`
+* **Branching & CI/CD Workflow:**
+  Features and updates are developed on `master` and merged into `main` via Pull Requests (PR). Every merge into `main` automatically triggers Continuous Deployment on Vercel.
+* **Git Clone Command (Production):**
   ```bash
   git clone -b main https://github.com/dentowahyuu/pos-matcha.git
   ```
 
-Dengan menyertakan tautan repositori GitHub di atas, tim penguji/dosen dapat langsung meninjau seluruh riwayat commit (*commit history*), arsitektur komponen, serta menguji (*reproduce*) sistem secara langsung di lingkungan lokal maupun cloud.
-
 ---
 
-# BAGIAN 3: DEPLOYMENT FILES & INSTALLATION GUIDE
+# PART 3: DEPLOYMENT FILES & INSTALLATION GUIDE
 
-## 3.1 Panduan Instalasi Lokal (Local Environment Setup)
+## 3.1 Local Environment Setup
 
-### 1. Kloning Source Code:
+### 1. Clone the Source Code:
 ```bash
 git clone -b main https://github.com/dentowahyuu/pos-matcha.git
 cd pos-matcha
 ```
 
-### 2. Instalasi Dependensi Node.js:
-Pastikan Node.js v20+ atau v22+ LTS telah terpasang.
+### 2. Install Node.js Dependencies:
+Ensure Node.js v20+ or v22+ LTS is installed:
 ```bash
 npm install
 ```
 
-### 3. Konfigurasi Environment File:
-Salin file konfigurasi atau buat file `.env` di direktori utama:
+### 3. Configure Environment Variables:
+Copy the template file to `.env`:
 ```bash
 cp .env.example .env
 ```
+Populate the variables with your Supabase project credentials.
 
-Isi variabel dengan kredensial Supabase Anda.
-
-### 4. Menjalankan Server Pengembangan:
+### 4. Start the Development Server:
 ```bash
 npm run dev
 ```
-Akses aplikasi melalui browser: `http://localhost:3000`.
+Access the application at `http://localhost:3000`.
 
 ---
 
-## 3.2 Konfigurasi Database & Storage di Supabase
+## 3.2 Database & Storage Configuration in Supabase
 
-1. Buka [Supabase Dashboard](https://supabase.com/dashboard) dan buat proyek baru.
-2. Masuk ke tab **SQL Editor**, salin seluruh skrip DDL SQL pada Bagian 2.5 di atas, lalu klik **Run**.
-3. Masuk ke menu **Storage**:
-   - Klik **Create Bucket**.
-   - Beri nama bucket: `product-images`.
-   - Centang opsi **Public Bucket** (agar foto produk dapat diakses oleh browser).
-   - Klik **Save Bucket**.
-4. Masuk ke menu **Authentication** -> **Users**:
-   - Klik **Add User** -> **Create User**.
-   - Masukkan email (misal: `admin@pos.com`) dan kata sandi untuk akun administrator pertama kali.
+1. Sign in to [Supabase Dashboard](https://supabase.com/dashboard) and create a new project.
+2. Open **SQL Editor**, paste the contents of `database.sql` (or Section 2.5 above), and click **Run**.
+3. Open **Storage**:
+   - Click **New bucket**.
+   - Name the bucket `product-images`.
+   - Enable **Public bucket** so product images load in the web client.
+   - Save the bucket.
+4. Open **Authentication** → **Users**:
+   - Click **Add user** → **Create new user**.
+   - Enter an email (e.g., `admin@pos.com`) and password for the initial admin/cashier account.
 
 ---
 
 ## 3.3 Environment Variables Reference
 
-Buat file `.env` pada *root project*:
+Configure `.env` in the project root (see `.env.example`):
 
 ```env
-# URL API Supabase Project
+# Supabase Project API URL
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 
-# Kunci Anonim Publik Supabase
+# Supabase Public Anon Key
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key-here
 ```
 
 ---
 
-## 3.4 Panduan Deployment Produksi (Vercel Platform)
+## 3.4 Production Deployment Guide (Vercel Platform)
 
-Proyek ini telah dikonfigurasi secara optimal untuk di-deploy ke **Vercel** dengan pipeline otomatis (*Continuous Deployment*):
+The project is deployed on **Vercel** with automatic Git integration:
 
-1. Lakukan *push* kode ke repositori GitHub.
-2. Buka [Vercel Dashboard](https://vercel.com/) dan pilih **Add New Project**.
-3. Import repositori `pos-matcha`.
-4. Pada bagian **Configure Project**:
+1. Push updates to GitHub (`master` → PR → `main`).
+2. In [Vercel Dashboard](https://vercel.com/), click **Add New Project** and import `pos-matcha`.
+3. Configure build settings:
    - **Framework Preset:** `Next.js`
-   - **Production Branch:** `main` *(Semua update dirilis melalui Pull Request dari `master` ke `main`)*
+   - **Production Branch:** `main`
    - **Root Directory:** `./`
    - **Build Command:** `next build`
    - **Output Directory:** `.next`
-5. Buka bagian **Environment Variables** dan tambahkan:
-   - `NEXT_PUBLIC_SUPABASE_URL` = nilai URL Supabase Anda
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = nilai ANON KEY Supabase Anda
-6. Klik tombol **Deploy**. Vercel akan secara otomatis membangun aplikasi dan menyediakan tautan produksi HTTPS yang aktif (*live production URL*). Setiap kali PR di-merge ke branch `main`, Vercel akan otomatis melakukan rilis versi terbaru (*auto-deployment*).
+4. Add **Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+5. Click **Deploy**. Any subsequent Pull Request merged into `main` automatically deploys the updated release.
 
-### URL Produksi Aktif (Live Production System):
-* **Domain Utama Vercel:** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)
-* **Status SSL / HTTPS:** Aktif & Valid (Secured by Vercel Edge Network)
-* **Ketersediaan (Uptime):** 99.9% Cloud Availability
+### Live Production Environment:
+* **Primary Vercel Domain:** [https://pos-matcha.vercel.app/](https://pos-matcha.vercel.app/)
+* **SSL / HTTPS:** Enabled (Vercel Edge Network)
 
 ---
 
 ## 3.5 Build & Health Check Scripts
 
-| Perintah NPM | Deskripsi |
+| NPM Script | Description |
 | :--- | :--- |
-| `npm run dev` | Menjalankan *local dev server* pada port `3000` |
-| `npm run build` | Melakukan kompilasi produksi & pengecekan TypeScript (*typecheck*) |
-| `npm run start` | Menjalankan *production server* hasil kompilasi lokal |
-| `npm run lint` | Melakukan verifikasi sintaks dan aturan kualitas kode ESLint |
+| `npm run dev` | Starts the local Next.js development server on port `3000` |
+| `npm run build` | Builds the production bundle and runs TypeScript type checking |
+| `npm run start` | Serves the compiled production build locally |
+| `npm run lint` | Runs ESLint code quality and syntax checks |
 
 ---
 
-# BAGIAN 4: VERIFIKASI SISTEM & TEST CASES
+# PART 4: SYSTEM VERIFICATION & TEST CASES
 
-## 4.1 Matriks Pengujian Sistem (System Verification Matrix)
+## 4.1 System Verification Matrix
 
-Tabel berikut menunjukkan hasil pengujian fungsionalitas sistem (*Black-box Functional Testing*):
+The following functional test cases verify end-to-end system behavior:
 
-| ID Pengujian | Skenario Uji | Aksi yang Dilakukan | Hasil yang Diharapkan | Status |
+| Test ID | Test Scenario | Action Performed | Expected Result | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **TC-01** | Proteksi Guest Route | Mengakses `/` atau `/admin` tanpa login | Pengguna otomatis dialihkan ke `/login` oleh Middleware | **PASSED** |
-| **TC-02** | Login Pengguna | Memasukkan email & kata sandi valid | Berhasil masuk ke halaman Kasir (`/`) | **PASSED** |
-| **TC-03** | Filter Kategori Menu | Mengklik tab kategori (cth: Pure Matcha) | Tampilan katalog hanya menampilkan produk kategori tersebut | **PASSED** |
-| **TC-04** | Pencarian Menu | Mengetik kata kunci di kotak pencarian | Produk terfilter secara instan sesuai nama | **PASSED** |
-| **TC-05** | Validasi Stok Produk | Mencoba menambah produk melebihi sisa stok | Sistem mengunci penambahan kuantitas di keranjang | **PASSED** |
-| **TC-06** | Checkout Transaksi | Memilih metode bayar (QRIS/Tunai) lalu klik Bayar | Transaksi tersimpan, stok database berkurang otomatis | **PASSED** |
-| **TC-07** | Pencetakan Struk Kasir | Menekan tombol "Cetak Struk" | Jendela print browser terbuka dengan layout struk siap cetak | **PASSED** |
-| **TC-08** | Tambah Produk Baru | Mengisi form admin beserta upload foto | Produk muncul di katalog kasir & foto tersimpan di Storage | **PASSED** |
-| **TC-09** | Ubah Detail Produk | Mengedit harga & stok di panel admin | Data terupdate secara real-time di katalog | **PASSED** |
-| **TC-10** | Keamanan Hapus Produk | Menghapus produk yang telah memiliki transaksi | Sistem menolak penghapusan untuk melindungi integritas laporan | **PASSED** |
-| **TC-11** | Riwayat Transaksi | Membuka `/admin/transactions` | Menampilkan seluruh log penjualan kronologis | **PASSED** |
-| **TC-12** | Cetak Ulang Struk | Mengklik "Cetak Struk" di riwayat transaksi | Struk transaksi lampau tercetak dengan data akurat | **PASSED** |
-| **TC-13** | Ubah Password Admin | Memasukkan password baru di modal Password | Password akun berhasil diperbarui di Supabase Auth | **PASSED** |
-| **TC-14** | Logout Pengguna | Mengklik tombol "KELUAR" di admin | Sesi terhapus dan dialihkan kembali ke `/login` | **PASSED** |
+| **TC-01** | Unauthenticated Route Protection | Access `/` or `/admin` without signing in | Middleware redirects visitor to `/login` | **PASSED** |
+| **TC-02** | User Login | Submit valid email and password on `/login` | Authenticated session created; redirected to `/` | **PASSED** |
+| **TC-03** | Category Filtering | Click a category pill (e.g., *Pure Matcha*) | Product grid displays only matching category items | **PASSED** |
+| **TC-04** | Live Product Search | Type a keyword into the search bar | Product grid filters dynamically by product name | **PASSED** |
+| **TC-05** | Cart Stock Validation | Attempt to add more units than available `stock` | Cart caps item quantity at available stock | **PASSED** |
+| **TC-06** | Transaction Checkout | Select `CASH` or `QRIS` and click `BAYAR SEKARANG` | Transaction & items saved; product stock deducted in DB | **PASSED** |
+| **TC-07** | Receipt Printing | Click `Cetak Struk` in the success modal | Print-ready receipt window opens with accurate totals | **PASSED** |
+| **TC-08** | Create Product | Submit new product with image via Admin form | Product added to DB and image uploaded to `product-images` | **PASSED** |
+| **TC-09** | Update Product | Edit price/stock of an existing product | Updated details reflected immediately in catalog and table | **PASSED** |
+| **TC-10** | Delete Protection | Attempt to delete a product with sales history | Deletion blocked to preserve `transaction_items` integrity | **PASSED** |
+| **TC-11** | Transaction History | Navigate to `/admin/transactions` | Chronological list of past orders and line items loaded | **PASSED** |
+| **TC-12** | Reprint Historical Receipt | Click `Cetak Struk` on a past transaction row | Historical receipt opens with recorded `price_at_time` | **PASSED** |
+| **TC-13** | Change Admin Password | Submit matching new password in `PASSWORD` modal | Password updated via Supabase Auth `updateUser()` | **PASSED** |
+| **TC-14** | User Logout | Click `KELUAR` in `/admin` | Session cleared; redirected back to `/login` | **PASSED** |
 
 ---
 
-> **Catatan Pengumpulan Dokumen:**  
-> Sesuai instruksi checklist *"PLEASE SUBMIT ALL DOCUMENTS (ALL IN PDF FILE)"*, dokumen ini dapat langsung diekspor menjadi file **PDF** melalui fitur **Print to PDF** di browser atau menggunakan ekstensi VS Code (*Markdown PDF*) dengan tata letak dokumen formal siap cetak.
+> **Submission Note:**  
+> This document can be exported directly to **PDF** using VS Code (*Markdown PDF*) or your browser's **Print → Save as PDF** feature for formal project submission.
